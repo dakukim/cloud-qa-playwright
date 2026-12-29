@@ -5,7 +5,7 @@
 ## 폴더 구조
 
 ```text
-nhn-cloud-qa-playwright/
+cloud-qa-playwright/
 ├── .github/workflows/playwright.yml   # GitHub Actions 자동 실행 및 리포트 업로드
 ├── mock-server/server.mjs             # 테스트용 경량 Mock API 서버 (외부 의존성 없음)
 ├── tests/

@@ -1,5 +1,5 @@
 {
-  "name": "nhn-cloud-qa-playwright",
+  "name": "cloud-qa-playwright",
   "version": "1.0.0",
   "description": "Cloud Billing, RBAC Permission, and Data Integrity API QA Automation (Playwright + TypeScript + GitHub Actions)",
   "private": true,
