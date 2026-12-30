@@ -41,6 +41,7 @@ function readBody(req) {
   });
 }
 
+let smsSentCount = 0;
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url || '/', `http://127.0.0.1:${PORT}`);
 
@@ -95,6 +96,35 @@ const server = http.createServer(async (req, res) => {
       return sendJson(res, 200, { region, userId, purchaseCount: 0, items: [] });
     }
     return sendJson(res, 200, record);
+  }
+
+  // ④ SMS 사용량 조회 (API 키 필수)
+  if (req.method === 'GET' && url.pathname === '/api/sms/usage') {
+    if (req.headers['x-api-key'] !== 'test-api-key') {
+      return sendJson(res, 401, { error: 'UNAUTHORIZED' });
+    }
+    return sendJson(res, 200, { sentCount: smsSentCount });
+  }
+
+  // ⑤ SMS 발송 (API 키 필수, 성공 시 사용량 +1)
+  if (req.method === 'POST' && url.pathname === '/api/sms/send') {
+    if (req.headers['x-api-key'] !== 'test-api-key') {
+      return sendJson(res, 401, { error: 'UNAUTHORIZED' });
+    }
+    let body = {};
+    try {
+      body = await readBody(req);
+    } catch {
+      return sendJson(res, 400, { error: 'INVALID_JSON' });
+    }
+    if (!body.to || !body.message) {
+      return sendJson(res, 400, { error: 'MISSING_FIELDS' });
+    }
+    smsSentCount += 1;
+    return sendJson(res, 200, {
+      requestId: `SMS-${Date.now()}-${smsSentCount}`,
+      status: 'SENT',
+    });
   }
 
   return sendJson(res, 404, { error: 'NOT_FOUND' });
